@@ -2258,8 +2258,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     sidebarListItemsKey,
     projectFolders
       ?.map(
-        (folder) =>
-          `${folder.group.projectKey}:${folder.threads.map(threadShellKey).join(",")}`,
+        (folder) => `${folder.group.projectKey}:${folder.threads.map(threadShellKey).join(",")}`,
       )
       .join("\n") ?? "",
     visibleDraftSessionCount,

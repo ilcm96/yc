@@ -641,7 +641,7 @@ function ManagedCodexSetup({
             ? installation?.installedVersion
               ? installation?.source === "local"
                 ? gt`Using your installed Codex · v${{ version: installation.installedVersion }}.`
-                : gt`Managed by T3 Code · v${{ version: installation.installedVersion }}.`
+                : gt`Managed by YC · v${{ version: installation.installedVersion }}.`
               : installation?.source === "local"
                 ? gt`Using your installed Codex.`
                 : gt`Managed by YC.`
