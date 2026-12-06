@@ -72,7 +72,7 @@
 
 ### 폴더당 스레드 수 제한과 Show more
 
-- 동작: 열린 프로젝트 폴더는 설정한 개수(Labs, 기본 5개)만큼 스레드를 보여 주고, Show more를 누를 때마다 같은 개수만큼 더 보여 줍니다. 폴더를 접으면 처음 개수로 돌아갑니다. 가려진 스레드를 Settled로 보내지 않습니다.
+- 동작: 열린 프로젝트 폴더는 설정한 개수(Labs, 기본 5개)만큼 스레드를 보여 주고, Show more를 누를 때마다 같은 개수만큼 더 보여 줍니다. 폴더를 접으면 처음 개수로 돌아갑니다. 가려진 스레드를 Settled로 보내지 않고, 그 상태는 열린 폴더의 헤더에 점으로 보여 줍니다.
 - 파일: `sidebar/projectFolderThreadLimit.ts`, `sidebar/SidebarProjectFolderMore.tsx`, `Sidebar.tsx`의 `useSidebarThreads`, `settings/BoringSidebarFolderThreadLimitRow.tsx`, contracts `settings.ts`의 `boringSidebarFolderThreadLimit`, `settingsSearch.ts`의 검색 항목
 - 테스트: `projectFolderThreadLimit.test.ts`, `Sidebar.personal.browser.test.tsx`
 

@@ -12,7 +12,7 @@ export function OutputSpeedLabel({ speed }: { readonly speed: DisplayedOutputSpe
       className="shrink-0 text-xs text-muted-foreground tabular-nums"
       data-testid="output-speed"
     >
-      {speed.average ? gt("avg {rate} tok/s", { rate }) : gt("{rate} tok/s", { rate })}
+      {speed.average ? gt`avg ${{ rate }} tok/s` : gt`${{ rate }} tok/s`}
     </span>
   );
 }

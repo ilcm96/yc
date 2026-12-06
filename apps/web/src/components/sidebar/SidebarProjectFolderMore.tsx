@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from "lucide-react";
-import { useGT } from "gt-react";
+import { part, plural, useGT } from "gt-react";
 import { memo } from "react";
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
@@ -25,9 +25,13 @@ export const SidebarProjectFolderMore = memo(function SidebarProjectFolderMore(p
         className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-(--control-radius) ps-9 pe-2.5 text-left text-xs text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <ChevronDownIcon aria-hidden className="size-3.5 shrink-0" />
-        {gt("{count, plural, one {Show {count} more} other {Show {count} more}}", {
-          count: nextCount,
-        })}
+        {gt`${plural(
+          { count: nextCount },
+          {
+            one: part`Show ${{ count: nextCount }} more`,
+            other: part`Show ${{ count: nextCount }} more`,
+          },
+        )}`}
       </button>
     </li>
   );
