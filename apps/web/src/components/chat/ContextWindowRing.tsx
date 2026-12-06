@@ -40,8 +40,8 @@ export const ContextWindowRing = memo(function ContextWindowRing({
   const usedTokens = formatContextWindowTokens(usage.usedTokens);
   const summary =
     used !== null
-      ? gt("Context: {used}% used", { used: used.percent })
-      : gt("Context: {usedTokens} tokens used", { usedTokens });
+      ? gt`Context: ${{ used: used.percent }}% used`
+      : gt`Context: ${{ usedTokens }} tokens used`;
   return (
     <>
       <OutputSpeedLabel speed={outputSpeed} />
@@ -127,7 +127,7 @@ function ContextRingDetails({
   return (
     <div className="flex flex-col gap-2 p-(--floating-content-inset) text-2xs">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-medium text-muted-foreground text-xs">{gt("Context window")}</span>
+        <span className="font-medium text-muted-foreground text-xs">{gt`Context window`}</span>
         <span className="text-secondary-label tabular-nums">
           {used !== null
             ? `${used.percent}% · ${usedTokens}/${formatContextWindowTokens(used.maxTokens)}`
@@ -139,20 +139,20 @@ function ContextRingDetails({
         <div className="flex flex-col gap-1">
           {promptCacheExpiresAt !== null ? (
             <DetailRow
-              label={gt("Prompt cache")}
+              label={gt`Prompt cache`}
               value={promptCacheLabel(Date.parse(promptCacheExpiresAt) - now, gt, m)}
             />
           ) : null}
           {usage.cost != null ? (
-            <DetailRow label={gt("Cost")} value={formatSessionCost(usage.cost, locale)} strong />
+            <DetailRow label={gt`Cost`} value={formatSessionCost(usage.cost, locale)} strong />
           ) : null}
         </div>
       ) : null}
       {limitWindows.length > 0 ? (
         <div className="mt-1 flex flex-col gap-1.5">
-          <span className="font-medium text-muted-foreground text-xs">{gt("Usage limits")}</span>
+          <span className="font-medium text-muted-foreground text-xs">{gt`Usage limits`}</span>
           {limitWindows.map((window) => {
-            const value = gt("{left}% left", { left: window.left });
+            const value = gt`${{ left: window.left }}% left`;
             return (
               <div key={window.id} className="flex flex-col gap-1">
                 <DetailRow
@@ -288,9 +288,9 @@ function promptCacheLabel(
   gt: ReturnType<typeof useGT>,
   m: ReturnType<typeof useMessages>,
 ) {
-  if (remainingMs <= 0) return gt("Expired");
-  if (remainingMs < 60_000) return gt("Expires in a moment");
-  return gt("Expires in {duration}", { duration: formatDuration(remainingMs, m) });
+  if (remainingMs <= 0) return gt`Expired`;
+  if (remainingMs < 60_000) return gt`Expires in a moment`;
+  return gt`Expires in ${{ duration: formatDuration(remainingMs, m) }}`;
 }
 
 function formatSessionCost(cost: NonNullable<ContextWindowSnapshot["cost"]>, locale: string) {
