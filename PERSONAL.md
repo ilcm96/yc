@@ -46,14 +46,13 @@
 - `.github/workflows/yc.yml`이 PR과 `main` push마다 검사(포맷, lint, knip, 타입, i18n)와 테스트를 GitHub-hosted 러너에서 실행합니다. 공개 저장소의 표준 러너(Linux 4 vCPU)가 무료로 쓸 수 있는 최고 사양이므로, 테스트를 server 8개, web 3개, mobile 2개 샤드와 나머지 패키지 작업으로 나눠 병렬로 돌립니다. Chromium과 Electron 다운로드, server의 Vitest 모듈 캐시는 Actions 캐시로 재사용합니다. check 작업은 `scripts/yc/check-invariants.sh`로 텔레메트리 차단 연결도 확인합니다.
 - `main` push에서는 macOS arm64 zip 빌드와 `scripts/yc/sign-macos-app.sh`의 자체 서명 인증서(Secret `YC_CODESIGN_P12_BASE64`, `YC_CODESIGN_P12_PASSWORD`) 재서명을 테스트와 동시에 진행하고, 모든 검사와 테스트가 통과하면 그 파일을 Release로 게시합니다.
   - 버전은 `<upstream 태그>-yc.<run number>`(예: `0.1.11-yc.12`)이고 Release 태그는 그 앞에 `v`를 붙입니다.
-  - 내장 업데이터는 `T3CODE_DESKTOP_UPDATE_REPOSITORY=none`으로 끕니다. 빌드 결과에 `app-update.yml`이 들어 있으면 빌드가 실패합니다. 앱은 이 파일이 있을 때만 업데이터를 켭니다. T3 Connect 공개 설정은 빌드 때 `.env.example`을 `.env`로 복사해 넣습니다.
-- 각 Mac은 `scripts/yc/install-updater.sh`가 설치한 LaunchAgent로 최신 Release를 받습니다.
-  - 설치: `curl -fsSL https://raw.githubusercontent.com/ilcm96/yc/main/scripts/yc/install-updater.sh | bash`. 같은 bundle id를 쓰는 공식 앱이 `/Applications`에 있으면 먼저 지워야 설치됩니다. `~/.t3`의 데이터는 그대로 씁니다.
-  - 제거: 같은 스크립트에 `--uninstall`을 붙입니다. `YC.app`은 남습니다.
-  - `scripts/yc/update.sh`는 로그인할 때와 1시간마다 실행됩니다. YC가 실행 중이면 종료될 때까지 기다리고, SHA256과 yc 인증서 서명을 확인한 뒤 앱을 교체합니다. 로그는 `~/Library/Logs/yc-updater.log`입니다.
-  - 버전 고정: `~/Library/Application Support/yc-updater/pinned` 파일을 만들면 업데이트를 멈춥니다. 롤백은 이전 Release를 `gh release edit <tag> --latest`로 지정합니다.
-  - `update.sh`를 고친 뒤에는 설치 스크립트를 다시 실행해야 각 Mac에 반영됩니다.
-- 서명 인증서 원본은 저장소 밖에 보관합니다. 인증서가 바뀌면 `update.sh`의 `CERT_LEAF`도 바꿔야 하고, 첫 업데이트 때 macOS 권한이 한 번 초기화됩니다.
+  - 빌드 때 `T3CODE_DESKTOP_UPDATE_REPOSITORY`를 이 저장소로 지정해 앱의 `app-update.yml`이 이 저장소의 latest Release를 가리키게 합니다. 앱은 이 파일이 있을 때만 내장 업데이터를 켜므로, 이 저장소를 가리키지 않으면 빌드가 실패합니다. T3 Connect 공개 설정은 빌드 때 `.env.example`을 `.env`로 복사해 넣습니다.
+  - 재서명으로 zip이 바뀌어 electron-builder가 만든 `latest-mac.yml`의 해시가 맞지 않으므로, `scripts/yc/write-mac-update-feed.sh`가 서명된 zip으로 다시 만들어 Release에 함께 올립니다.
+- 업데이트는 앱 안의 업데이트 버튼으로 받고, 재시작할 때 설치됩니다. Squirrel.Mac은 새 앱이 지금 앱의 서명 요구 조건(bundle id와 yc 인증서 leaf)을 만족할 때만 교체하므로 자체 서명으로 동작하고, 다른 인증서로 서명한 빌드는 거부합니다.
+  - 내장 업데이터는 이전 버전으로 내려가지 않습니다. 롤백은 revert 커밋으로 더 높은 run number의 Release를 만들어 처리합니다.
+- 첫 설치는 `curl -fsSL https://raw.githubusercontent.com/ilcm96/yc/main/scripts/yc/install.sh | bash`로 합니다. 브라우저로 받은 자체 서명 앱은 Gatekeeper가 막기 때문입니다.
+  - `scripts/yc/install.sh`는 YC가 꺼져 있을 때 최신 Release를 받아 SHA256과 yc 인증서 서명을 확인한 뒤 `/Applications/YC.app`에 설치합니다. 같은 bundle id를 쓰는 공식 앱이 `/Applications`에 있으면 먼저 지워야 설치됩니다. `~/.t3`의 데이터는 그대로 씁니다.
+- 서명 인증서 원본은 저장소 밖에 보관합니다. 인증서가 바뀌면 내장 업데이터가 새 버전을 거부하므로 `install.sh`의 `CERT_LEAF`를 바꾸고 각 Mac에서 설치 스크립트를 한 번 다시 실행해야 합니다. 이때 macOS 권한도 한 번 초기화됩니다.
 
 ## 유지할 개인 기능
 

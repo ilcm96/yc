@@ -7,7 +7,7 @@ YC is an unofficial personal build based on the [T3 Code](https://github.com/pin
 macOS on Apple silicon:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ilcm96/yc/main/scripts/yc/install-updater.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ilcm96/yc/main/scripts/yc/install.sh | bash
 ```
 
 ## License

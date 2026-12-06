@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when the tree undoes a yc guarantee that no type or test would catch. The built app's
-# missing app-update.yml is checked in yc.yml's build job instead.
+# update feed is checked in yc.yml's build job instead.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 

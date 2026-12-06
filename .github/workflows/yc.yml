@@ -306,17 +306,19 @@ jobs:
       - name: Build
         env:
           DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-          T3CODE_DESKTOP_UPDATE_REPOSITORY: none
+          T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
         run: >-
           node scripts/build-desktop-artifact.ts --platform mac --target zip --arch arm64
           --build-version "${{ steps.version.outputs.version }}" --output-dir dist-yc --verbose
 
-      # electron-builder writes app-update.yml only with a publish config, and the app turns its
-      # updater on only when the file exists.
-      - name: Keep the built-in updater off
+      # The app turns its updater on only when app-update.yml exists, so a build without this
+      # repository's feed would never update or would follow another repository's releases.
+      - name: Check the update feed
         run: |
-          if unzip -Z1 "dist-yc/YC-${{ steps.version.outputs.version }}-arm64.zip" | grep -E 'Contents/Resources/app-update\.yml$'; then
-            echo "::error::The build carries an update feed; T3CODE_DESKTOP_UPDATE_REPOSITORY=none no longer disables it"
+          feed=$(unzip -p "dist-yc/YC-${{ steps.version.outputs.version }}-arm64.zip" '*/Contents/Resources/app-update.yml' || true)
+          if ! grep -qx "owner: ${GITHUB_REPOSITORY%%/*}" <<<"$feed" || ! grep -qx "repo: ${GITHUB_REPOSITORY#*/}" <<<"$feed"; then
+            echo "::error::app-update.yml does not point at $GITHUB_REPOSITORY"
+            echo "$feed"
             exit 1
           fi
 
@@ -328,13 +330,16 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           scripts/yc/sign-macos-app.sh "dist-yc/YC-$version-arm64.zip" "YC-$version-arm64.zip"
+          scripts/yc/write-mac-update-feed.sh "$version" "YC-$version-arm64.zip" latest-mac.yml
 
       - name: Upload signed app
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: yc-macos-arm64
-          path: YC-${{ steps.version.outputs.version }}-arm64.zip
+          path: |
+            YC-${{ steps.version.outputs.version }}-arm64.zip
+            latest-mac.yml
           if-no-files-found: error
           retention-days: 3
 
@@ -361,5 +366,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version="${{ needs.build.outputs.version }}"
-          gh release create "v$version" "YC-$version-arm64.zip" \
+          gh release create "v$version" "YC-$version-arm64.zip" latest-mac.yml \
             --target "$GITHUB_SHA" --title "YC $version" --generate-notes --latest
