@@ -43,7 +43,9 @@ const KEEP = [
   // literal such as /instead of T3 Code/ in a test still follows the message it asserts on.
   /(?<=[\w.-])\/T3 Code|\\T3 Code|T3 Code(?:\/(?=\w)|\\\\)|T3 Code( \(\w+\))?\.(app|exe)\b/g,
   /Written by T3 Code/g, // marker that identifies an installed CLI shim
-  /T3 Code · (?!v\{)/g, // linked-environment label prefix that other environments parse
+  // Linked-environment label prefix that other environments parse; "· v{version}" is a version label,
+  // whether written as a gt() argument, a gt`` template, or a catalog entry.
+  /T3 Code · (?!v(\$?\{|"))/g,
   // Client identity sent to providers: Codex's name, title, user agent and originator, and the
   // titles Muse and Antigravity receive.
   /CODEX_CLIENT_NAME = "T3 Code"|clientInfo: \{ name: "T3 Code", title: "T3 Code"|"clientInfo":\{"name":"T3 Code","title":"T3 Code"|\(T3 Code; /g,
