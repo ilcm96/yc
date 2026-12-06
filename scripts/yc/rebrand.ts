@@ -39,9 +39,13 @@ const SKIP_FILES = new Set([
 // or tests whose fixtures depend on the exact text.
 const KEEP = [
   /T3 Code \((Alpha|Dev)\)|T3 Code \\\(/g, // legacy profile and dev-build names on disk
-  /(?:\/|\\)T3 Code|T3 Code(?:\/|\\\\)|T3 Code( \(\w+\))?\.(app|exe)\b/g, // install paths, often to test quoting
+  // Install paths, often to test quoting. A slash needs a path segment beside it, so a regex
+  // literal such as /instead of T3 Code/ in a test still follows the message it asserts on.
+  /(?<=[\w.-])\/T3 Code|\\T3 Code|T3 Code(?:\/(?=\w)|\\\\)|T3 Code( \(\w+\))?\.(app|exe)\b/g,
   /Written by T3 Code/g, // marker that identifies an installed CLI shim
-  /T3 Code · (?!v\{)/g, // linked-environment label prefix that other environments parse
+  // Linked-environment label prefix that other environments parse; "· v{version}" is a version label,
+  // whether written as a gt() argument, a gt`` template, or a catalog entry.
+  /T3 Code · (?!v(\$?\{|"))/g,
   // Client identity sent to providers: Codex's name, title, user agent and originator, and the
   // titles Muse and Antigravity receive.
   /CODEX_CLIENT_NAME = "T3 Code"|clientInfo: \{ name: "T3 Code", title: "T3 Code"|"clientInfo":\{"name":"T3 Code","title":"T3 Code"|\(T3 Code; /g,
@@ -52,12 +56,11 @@ const KEEP = [
   /T3 Code page/g, // the ACP mock agent's canned web page
 ];
 
-// The gt CLI runs through Node because the `.bin/gt` shim is a shell script Windows cannot spawn.
 // Mobile is out of yc's scope but scans packages/{client-runtime,shared}, so its keys follow.
 const APPS = [
-  { dir: "apps/web", generate: ["node_modules/gt/bin/main.js", "generate"], clean: true },
-  { dir: "apps/desktop", generate: ["scripts/i18n-generate.mjs"], clean: true },
-  { dir: "apps/mobile", generate: ["node_modules/gt/bin/main.js", "generate"], clean: false },
+  { dir: "apps/web", clean: true },
+  { dir: "apps/desktop", clean: true },
+  { dir: "apps/mobile", clean: false },
 ] as const;
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -114,6 +117,18 @@ const format = (files: string[]) => {
 const git = (...args: string[]) =>
   NodeChildProcess.execFileSync("git", args, { cwd: root, encoding: "utf8" });
 const readJson = (file: string) => JSON.parse(NodeFS.readFileSync(file, "utf8"));
+
+// The app's own i18n:generate, which upstream changes between releases. The gt CLI runs through
+// Node because the `.bin/gt` shim is a shell script Windows cannot spawn.
+function generateArgs(app: (typeof APPS)[number]) {
+  const script: string = readJson(NodePath.join(root, app.dir, "package.json")).scripts[
+    "i18n:generate"
+  ];
+  const [command, ...args] = script.split(" ");
+  if (command === "node") return args;
+  if (command === "gt") return ["node_modules/gt/bin/main.js", ...args];
+  throw new Error(`${app.dir}: rebrand cannot run its i18n:generate script: ${script}`);
+}
 
 function catalogsOf(app: (typeof APPS)[number]) {
   const config = readJson(NodePath.join(root, app.dir, "gt.config.json"));
@@ -173,7 +188,7 @@ if (check) {
   const written: string[] = [];
   if (rewritten.size > 0 || staleCatalogs.length > 0) {
     APPS.forEach((app, index) => {
-      const generated = NodeChildProcess.spawnSync(process.execPath, app.generate, {
+      const generated = NodeChildProcess.spawnSync(process.execPath, generateArgs(app), {
         cwd: NodePath.join(root, app.dir),
         encoding: "utf8",
       });

@@ -35,9 +35,11 @@ worktree_tree() {
   rm -f "$index"
 }
 
-# Rebranding first renames the "T3 Code" labels the new tag brought in (PERSONAL.md, YC 브랜딩).
+# Rebranding first renames the "T3 Code" labels the new tag brought in (PERSONAL.md, YC 브랜딩),
+# and formatting settles hand-merged lines so only real lint and test failures reach Claude.
 verify() {
-  (vp install && node scripts/yc/rebrand.ts && "$here/verify.sh") 2>&1 | tee "$work/verify-$1.log"
+  (vp install && node scripts/yc/rebrand.ts && vp fmt && "$here/verify.sh") 2>&1 |
+    tee "$work/verify-$1.log"
 }
 
 # One headless Claude session reading $work/<name>-prompt.md; fails on an error or a timeout.
@@ -47,7 +49,10 @@ claude_session() {
   shift 2
   [[ ${YC_SYNC_NO_CLAUDE:-} != 1 ]] || return 1
   # Project settings come from upstream, so their hooks and MCP servers must not load.
-  timeout --signal=INT "${minutes}m" claude -p --model opus --output-format json \
+  # Print mode stops background subagents 10 minutes after the last turn, and the report waits on
+  # them; the timeout bounds the session instead.
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 timeout --signal=INT "${minutes}m" \
+    claude -p --model opus --output-format json \
     --setting-sources user --strict-mcp-config --permission-mode dontAsk --add-dir "$work" "$@" \
     <"$work/$name-prompt.md" >"$work/$name.json" || return 1
   jq -e '.is_error == false' "$work/$name.json" >/dev/null
@@ -78,6 +83,38 @@ claude_usage() {
 }
 
 md_list() { sed 's/^/- `/; s/$/`/'; }
+
+# yc's edits to a file between two commits, as counted lines with the rebrand and indentation
+# folded away, so a patch the merge carried over unchanged compares equal. Lines that only reflowed
+# (a shorter name lets the formatter join them) hold the same characters and count as no edit.
+yc_edits() {
+  git diff -U0 --no-color "$1" "$2" -- "$3" | grep -E '^[-+]' |
+    grep -vE '^(--- (a/|/dev/null)|\+\+\+ (b/|/dev/null))' |
+    sed -E 's/T3( |%20|\+)Code/YC/g; s/^([-+])[[:space:]]+/\1/; s/[[:space:]]+$//' |
+    awk '{ n[substr($0, 2)] += (substr($0, 1, 1) == "+") ? 1 : -1 }
+      END {
+        for (line in n) {
+          if (n[line] == 0) continue
+          text = line
+          gsub(/[[:space:]]/, "", text)
+          for (i = 1; i <= length(text); i++) chars[substr(text, i, 1)] += n[line]
+        }
+        for (char in chars) if (chars[char] != 0) {
+          for (line in n) if (n[line] != 0) print n[line], line
+          exit
+        }
+      }' | sort
+}
+
+# The files on stdin whose yc edits this sync changed. Run after the merge commit.
+changed_yc_edits() {
+  local file
+  while IFS= read -r file; do
+    if [[ -n $file && "$(yc_edits "$old_tag" "$main_sha" "$file")" != "$(yc_edits "$tag_sha" HEAD "$file")" ]]; then
+      echo "$file"
+    fi
+  done
+}
 
 # Merge.
 [[ -z $(git status --porcelain) ]] || fail "The working tree is not clean"
@@ -177,10 +214,12 @@ if [[ $resolver != skipped ]]; then
     reasons+=("Claude 해결 보고 누락")
   fi
 fi
-ours=$(sort -u "$work/conflicts.txt" "$work/claude-changed.txt" | grep -E "$SENSITIVE" || true)
+ours=$(sort -u "$work/conflicts.txt" "$work/claude-changed.txt" | grep -E "$SENSITIVE" |
+  changed_yc_edits || true)
 [[ -z $ours ]] || reasons+=("민감 경로 수정: $(tr '\n' ' ' <<<"$ours")")
-protected=$(grep -Fxf <(grep -vE '^(#|$)' "$here/personal-tests.txt"; echo PERSONAL.md; echo AGENTS.md) \
-  "$work/claude-changed.txt" || true)
+protected=$( (grep -Fxf <(grep -vE '^(#|$)' "$here/personal-tests.txt") "$work/claude-changed.txt" |
+  changed_yc_edits
+  grep -Fx -e PERSONAL.md -e AGENTS.md "$work/claude-changed.txt") || true)
 [[ -z $protected ]] || reasons+=("개인 기능 테스트 수정: $(tr '\n' ' ' <<<"$protected")")
 base=$(git merge-base "$main_sha" "$tag_sha")
 added=$(git diff --name-only --diff-filter=A "$base" "$tag_sha" -- "${TRIPWIRE_DIRS[@]}" | grep -vE '\.test\.ts$' || true)
