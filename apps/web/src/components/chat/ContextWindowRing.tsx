@@ -5,6 +5,7 @@ import { useGT, useLocale, useMessages } from "gt-react";
 import { memo } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
+import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -36,8 +37,9 @@ export const ContextWindowRing = memo(function ContextWindowRing({
   outputSpeed,
 }: ContextRing) {
   const gt = useGT();
+  const formattingLocale = useFormattingLocale();
   const used = contextUsedPercent(usage);
-  const usedTokens = formatContextWindowTokens(usage.usedTokens);
+  const usedTokens = formatContextWindowTokens(usage.usedTokens, formattingLocale);
   const summary =
     used !== null
       ? gt`Context: ${{ used: used.percent }}% used`
@@ -120,9 +122,10 @@ function ContextRingDetails({
   const gt = useGT();
   const m = useMessages();
   const locale = useLocale();
+  const formattingLocale = useFormattingLocale();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
-  const usedTokens = formatContextWindowTokens(usage.usedTokens);
+  const usedTokens = formatContextWindowTokens(usage.usedTokens, formattingLocale);
   const limitWindows = providerLimitWindows(limits, now, m);
   return (
     <div className="flex flex-col gap-2 p-(--floating-content-inset) text-2xs">
@@ -130,7 +133,7 @@ function ContextRingDetails({
         <span className="font-medium text-muted-foreground text-xs">{gt`Context window`}</span>
         <span className="text-secondary-label tabular-nums">
           {used !== null
-            ? `${used.percent}% · ${usedTokens}/${formatContextWindowTokens(used.maxTokens)}`
+            ? `${used.percent}% · ${usedTokens}/${formatContextWindowTokens(used.maxTokens, formattingLocale)}`
             : usedTokens}
         </span>
       </div>
