@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A one-shot maintenance script; synchronous Node APIs keep it small.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- A one-shot maintenance script; synchronous Node APIs keep it small.
 // Replaces the user-facing "T3 Code" name with "YC" (TRADEMARK.md) and carries each translation to
 // the new catalog key, since GT keys are hashes of the English text. Safe to rerun after a sync.
 // Usage: node scripts/yc/rebrand.ts [--check]
@@ -54,6 +54,8 @@ const KEEP = [
   /GIT_(AUTHOR|COMMITTER)_NAME: "T3 Code"|T3 Code Test/g, // checkpoint and test commit identities
   /^\s*name: "T3 Code",\s*$/g, // MCP server name; agents prefix tool labels with it
   /T3 Code page/g, // the ACP mock agent's canned web page
+  // Claude transcript title that marks a background compaction fork in the shared ~/.claude.
+  /T3 Code \(background compaction\)/g,
 ];
 
 // Mobile is out of yc's scope but scans packages/{client-runtime,shared}, so its keys follow.

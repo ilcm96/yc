@@ -15,9 +15,8 @@ check() {
 }
 
 check vp run i18n:check
-check vp check
+check vp run check
 check vp run knip:check
-check vp run typecheck
 check scripts/yc/check-invariants.sh
 
 # The merge can bump Playwright past the browser installed for main; this is a no-op otherwise.
