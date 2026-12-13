@@ -45,14 +45,12 @@ jobs:
       - name: Check i18n catalogs
         run: vp run i18n:check
 
-      - name: Format and lint
-        run: vp check
+      # Format, lint and type errors in one pass, with the Effect diagnostics.
+      - name: Check
+        run: vp run check
 
       - name: Check unused code
         run: vp run knip:check
-
-      - name: Typecheck
-        run: vp run typecheck
 
       - name: Check yc invariants
         run: scripts/yc/check-invariants.sh

@@ -11,7 +11,7 @@ yc(T3 Code 개인 빌드) 저장소에서 upstream stable 태그를 `bot/upstrea
 3. `i18n/translations` 충돌은 upstream 카탈로그를 받고(`git checkout --theirs`), `node scripts/yc/rebrand.ts`와 각 앱의 `vp run i18n:generate`를 실행한 뒤, 영어로 돌아온 개인 키를 다시 번역합니다.
 4. `apps/server/src/provider/agentContextBudget.json`은 충돌하거나 `AgentContextBudget.test.ts`가 실패하면 테스트가 보여 주는 측정값으로 바꿉니다. yc는 이름이 짧아 upstream보다 값이 작습니다.
 5. `pnpm-lock.yaml` 충돌은 upstream 쪽을 받은 뒤 `vp install`로 맞춥니다. 의존성이 바뀌었으면 `vp install`을 실행합니다.
-6. `scripts/yc/upstream-sync/verify.sh`가 통과할 때까지 고칩니다. 이 스크립트는 i18n, 포맷과 lint(`vp check`), 쓰지 않는 코드(knip), 타입, yc 불변식, 개인 기능 테스트, 그리고 yc 변경과 이번 upstream 변경이 겹치는 파일 옆의 테스트를 확인합니다. 포맷은 `vp fmt`로 맞춥니다.
+6. `scripts/yc/upstream-sync/verify.sh`가 통과할 때까지 고칩니다. 이 스크립트는 i18n, 포맷·lint·타입(`vp run check`), 쓰지 않는 코드(knip), yc 불변식, 개인 기능 테스트, 그리고 yc 변경과 이번 upstream 변경이 겹치는 파일 옆의 테스트를 확인합니다. 포맷은 `vp fmt`로 맞춥니다.
 7. 마지막에 보고 파일을 씁니다.
 
 충돌 파일이 여러 개면 서브에이전트로 나눠 병렬로 조사해도 됩니다. 서브에이전트는 `run_in_background: false`로 한 메시지에 함께 띄우고, 결과를 모두 받은 뒤 다음 단계로 넘어갑니다. 턴을 끝내면 세션이 끝나므로 백그라운드 작업은 결과를 받지 못합니다. 전체 시간 제한은 70분입니다.
