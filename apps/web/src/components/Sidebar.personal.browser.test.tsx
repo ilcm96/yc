@@ -33,11 +33,6 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
   return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
 });
 
-vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
-  ...(await original()),
-  trackRpcRequestSent: () => {},
-}));
-
 const BETA = ProjectId.make("project-beta");
 // One fixture for every test: the app keeps its loaded shell between tests in a file.
 const LONG_FOLDER = Array.from({ length: 7 }, (_, index) => threadWithHistory(`long-${index}`, 1));

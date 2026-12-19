@@ -1,4 +1,5 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import type { ServerProvider } from "@t3tools/contracts";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
 import { formatDuration, formatResetsIn, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { useGT, useLocale, useMessages } from "gt-react";
@@ -25,7 +26,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 export interface ContextRing {
   readonly usage: ContextWindowSnapshot;
   readonly promptCacheExpiresAt: string | null;
-  readonly limits: Omit<ThreadDetailsUsageInput, "contextWindow">;
+  readonly limits: Omit<ThreadDetailsUsageInput, "contextWindow"> & {
+    readonly providers: readonly ServerProvider[];
+  };
   readonly outputSpeed: DisplayedOutputSpeed | null;
 }
 
