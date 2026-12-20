@@ -3,7 +3,7 @@ import { part, plural, useGT } from "gt-react";
 import { memo } from "react";
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { sidebarFolderRowId } from "./SidebarProjectFolder";
+import { sidebarFolderRowId } from "./SidebarProjectFolderHeader";
 
 /** Reveals the folder's next page of threads; closing the folder folds them back. */
 export const SidebarProjectFolderMore = memo(function SidebarProjectFolderMore(props: {

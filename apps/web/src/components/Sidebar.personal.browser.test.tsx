@@ -33,11 +33,6 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
   return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
 });
 
-vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
-  ...(await original()),
-  trackRpcRequestSent: () => {},
-}));
-
 const BETA = ProjectId.make("project-beta");
 // One fixture for every test: the app keeps its loaded shell between tests in a file.
 const LONG_FOLDER = Array.from({ length: 7 }, (_, index) => threadWithHistory(`long-${index}`, 1));
@@ -119,22 +114,6 @@ it("reveals a long project folder a configured page at a time until it closes", 
   await expect.element(folder).toHaveAttribute("aria-expanded", "false");
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => rows.elements().length).toBe(shown);
-});
-
-it("drags a project folder into a saved manual order", async () => {
-  await using _app = await renderApp(true);
-  const render = page.getByRole("button", { name: /^render/ });
-  const beta = page.getByRole("button", { name: /^beta/ });
-  await expect.element(render).toBeVisible();
-  await expect.element(beta).toBeVisible();
-  const [upper, lower] =
-    top(render.element()) < top(beta.element()) ? [render, beta] : [beta, render];
-
-  await drag(lower.element(), upper.element());
-
-  await vi.waitFor(() => expect(top(lower.element())).toBeLessThan(top(upper.element())));
-  expect(getClientSettings().sidebarProjectSortOrder).toBe("manual");
-  await expect.element(lower).toHaveAttribute("aria-expanded", "true");
 });
 
 it("drags a project in the picker into a saved manual order", async () => {

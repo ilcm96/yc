@@ -19,8 +19,6 @@ const MIN_LIVE_DURATION_MS = 500;
 const MIN_LIVE_TOKENS = 50;
 const DEFAULT_CHARS_PER_TOKEN = 3.5;
 const MIN_CALIBRATION_CHARS = 400;
-// Claude Code flushes transcript lines on a timer.
-const TRANSCRIPT_FLUSH_MS = 500;
 
 interface MutableRate {
   outputTokens: number;
@@ -302,13 +300,8 @@ export function makeClaudeSubagentOutputSpeedReader(input: {
       state = newTranscriptOutput();
       transcripts.set(request.taskId, state);
     }
-    const finished = state.total.durationMs;
+    // No wait for a late final line: this runs inside the adapter's event handling.
     yield* drain(transcriptDir, request.taskId, state, request.settled);
-    // The final reply can land just after the task settles.
-    if (request.settled && state.total.durationMs === finished) {
-      yield* Effect.sleep(TRANSCRIPT_FLUSH_MS);
-      yield* drain(transcriptDir, request.taskId, state, true);
-    }
     const speed = speedOf(state.latest, state.total);
     if (request.settled) transcripts.delete(request.taskId);
     return speed;
