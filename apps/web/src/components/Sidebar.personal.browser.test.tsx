@@ -116,22 +116,6 @@ it("reveals a long project folder a configured page at a time until it closes", 
   await expect.poll(() => rows.elements().length).toBe(shown);
 });
 
-it("drags a project folder into a saved manual order", async () => {
-  await using _app = await renderApp(true);
-  const render = page.getByRole("button", { name: /^render/ });
-  const beta = page.getByRole("button", { name: /^beta/ });
-  await expect.element(render).toBeVisible();
-  await expect.element(beta).toBeVisible();
-  const [upper, lower] =
-    top(render.element()) < top(beta.element()) ? [render, beta] : [beta, render];
-
-  await drag(lower.element(), upper.element());
-
-  await vi.waitFor(() => expect(top(lower.element())).toBeLessThan(top(upper.element())));
-  expect(getClientSettings().sidebarProjectSortOrder).toBe("manual");
-  await expect.element(lower).toHaveAttribute("aria-expanded", "true");
-});
-
 it("drags a project in the picker into a saved manual order", async () => {
   await using _app = await renderApp(false);
   await page.getByLabelText("Projects").click();

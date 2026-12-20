@@ -14,13 +14,17 @@ const TO = "YC";
 
 const SCOPE = [
   "apps/server/src",
+  "apps/server/testkit",
   "apps/web/src",
+  "apps/web/index.html",
   "apps/desktop/src",
   "packages/*/src/*",
   "scripts/build-desktop-artifact.ts",
   "scripts/build-desktop-artifact.test.ts",
   // These run in CI and assert on the agent instructions the server builds.
   "evals/mcp-tool-use/*.test.ts",
+  // Asserts on a packages/client-runtime label.
+  "apps/mobile/src/features/settings/SettingsServerControlsRouteScreen.test.tsx",
 ];
 const SKIP_FILE = /(\/i18n\/translations\/|\/_generated\/)/;
 // Files that use the name as sample text (a search query, a speech hint, an agent's tool label).

@@ -58,12 +58,6 @@
 
 각 기능은 별도 파일에 두고, upstream 파일에는 최소한의 줄만 추가해 연결합니다. 동기화할 때마다 아래 테스트를 변경 파일 주변만이 아니라 전부 실행해 통과시킵니다. 같은 목록이 `scripts/yc/upstream-sync/personal-tests.txt`에 있으므로, 기능을 추가하거나 테스트를 옮기면 두 곳을 함께 고칩니다. 자동 동기화의 Claude 리뷰는 아래 `###` 제목을 점검할 기능 목록으로 씁니다.
 
-### 프로젝트 폴더 드래그 정렬 (Boring sidebar)
-
-- 파일: `Sidebar.tsx`의 폴더 드래그, `sidebar/SidebarProjectFolder.tsx`
-- 테스트: `Sidebar.personal.browser.test.tsx`, `uiStateStore.test.ts`
-- upstream이 #40164를 병합하면 폴더 드래그는 upstream 버전을 쓰고 나머지 기능은 유지합니다.
-
 ### 프로젝트 선택기 드래그 정렬 (기본 사이드바)
 
 - 파일: `sidebar/ProjectScopeSortable.tsx`, `Sidebar.tsx`의 선택기 연결부
@@ -79,13 +73,13 @@
 
 - 동작: 전송 버튼 옆에 컨텍스트 사용량을 회색 링으로 보여 주며, compaction limit이 설정되어 있으면 그 값을 기준으로 삼습니다. 마우스를 올리면 예전 upstream 미터 모양의 팝오버에 사용률과 토큰 수, 진행 막대, 프롬프트 캐시 만료(Claude), 세션 비용, Thread details와 같은 플랜 한도를 보여 줍니다.
 - 세션 비용: Claude SDK 결과의 `total_cost_usd`(세션 누적 추정치)를 Claude adapter가 provider thread별로 기억해 사용량 보고마다 `tokenUsage.cost`로 보냅니다. Codex는 비용을 보내지 않으므로 표시하지 않습니다.
-- 파일: `chat/ContextWindowRing.tsx`, `ChatView.tsx`, `ChatComposer.tsx`, `ComposerFooterControls.tsx`를 거치는 `contextRing` prop(사용량, `promptCacheExpiresAt`, 플랜 한도 입력), `ClaudeAdapterV2.ts`의 `sessionCostUsd`, contracts `orchestrationV2.ts`의 `OrchestrationV2ProviderTurnTokenUsage.cost`, client-runtime `contextWindow.ts`의 live usage `cost`
-- 테스트: `chat/ContextWindowRing.browser.test.tsx`, `ClaudeAdapterV2.test.ts`의 "carries the session's running cost", web `lib/contextWindow.test.ts`의 live usage 케이스
+- 파일: `chat/ContextWindowRing.tsx`, `ChatView.tsx`, `ChatComposer.tsx`, `ComposerFooterControls.tsx`를 거치는 `contextRing` prop(사용량, `promptCacheExpiresAt`, 플랜 한도 입력), `ClaudeAdapter.ts`의 `sessionCostUsd`, contracts `orchestrationV2.ts`의 `OrchestrationV2ProviderTurnTokenUsage.cost`, client-runtime `contextWindow.ts`의 live usage `cost`
+- 테스트: `chat/ContextWindowRing.browser.test.tsx`, `ClaudeAdapter.test.ts`의 "carries the session's running cost", web `lib/contextWindow.test.ts`의 live usage 케이스
 
 ### YC 브랜딩
 
 - 동작: 배포판의 앱 이름, 메뉴, 창 제목, 웹 탭 제목, macOS 권한 요청 문구, 사이드바 로고, 아이콘, 화면·CLI·오류·MCP 도구 설명에 나오는 제품 이름을 YC로 표시합니다. upstream `TRADEMARK.md`가 포크에 자체 브랜딩을 요구하므로 T3 이름, 로고, 아이콘을 쓰지 않습니다. 실제 서비스 이름인 T3 Connect와 T3 Chat, 그리고 "AGENTS.md와 다르게 적용하는 규칙"의 내부 식별자는 그대로 둡니다.
-- 문구: `scripts/yc/rebrand.ts`가 server·web·desktop·packages의 소스와 녹화된 provider 프레임(`*.ndjson`), `scripts/build-desktop-artifact.ts`, 에이전트 지시문을 검사하는 `evals/mcp-tool-use`의 테스트에서 "T3 Code"를 "YC"로 바꾸고, web·desktop·mobile 카탈로그를 다시 생성한 뒤 기존 번역을 새 키로 옮깁니다. GT 키가 영어 원문의 hash라서 문구가 바뀌면 키도 바뀌기 때문입니다. 같은 이름을 데이터로 쓰는 부분(예전 프로필 이름 `T3 Code (Alpha)`·`(Dev)`, 설치 경로, CLI shim 표식, 연결 라벨 접두어 `T3 Code · `, Codex client 이름·user agent·originator, Muse와 Antigravity에 보내는 client title, MCP 서버 이름, 체크포인트와 테스트 커밋 작성자)은 `KEEP`이 그 구간만 남기고, 이름을 샘플로 쓰는 테스트와 upstream `.github/triage/PLAYBOOK.md`를 그대로 옮긴 triage 프롬프트는 `SKIP_FILES`가 건너뜁니다. 동기화는 `resolve.sh`의 검증 전에 이 스크립트를 실행하고, `check-invariants.sh`가 `--check`로 남은 문구를 잡습니다. upstream이 새로 들여온 "T3 Code"가 파일 이름, 표식, 비교값처럼 데이터로 쓰이면 `KEEP`에 추가해야 하므로 리뷰에서 확인합니다.
+- 문구: `scripts/yc/rebrand.ts`가 server·web·desktop·packages의 소스와 녹화된 provider 프레임(`*.ndjson`), `apps/web/index.html`, `scripts/build-desktop-artifact.ts`, 에이전트 지시문을 검사하는 `evals/mcp-tool-use`의 테스트, packages의 문구를 검사하는 mobile 테스트에서 "T3 Code"를 "YC"로 바꾸고, web·desktop·mobile 카탈로그를 다시 생성한 뒤 기존 번역을 새 키로 옮깁니다. GT 키가 영어 원문의 hash라서 문구가 바뀌면 키도 바뀌기 때문입니다. 같은 이름을 데이터로 쓰는 부분(예전 프로필 이름 `T3 Code (Alpha)`·`(Dev)`, 설치 경로, CLI shim 표식, 연결 라벨 접두어 `T3 Code · `, Codex client 이름·user agent·originator, Muse와 Antigravity에 보내는 client title, MCP 서버 이름, 체크포인트와 테스트 커밋 작성자)은 `KEEP`이 그 구간만 남기고, 이름을 샘플로 쓰는 테스트와 upstream `.github/triage/PLAYBOOK.md`를 그대로 옮긴 triage 프롬프트는 `SKIP_FILES`가 건너뜁니다. 동기화는 `resolve.sh`의 검증 전에 이 스크립트를 실행하고, `check-invariants.sh`가 `--check`로 남은 문구를 잡습니다. upstream이 새로 들여온 "T3 Code"가 파일 이름, 표식, 비교값처럼 데이터로 쓰이면 `KEEP`에 추가해야 하므로 리뷰에서 확인합니다.
 - 파일: `assets/prod/`(파일 이름은 upstream 그대로, 내용만 YC 그림), `assets/yc/`(원본 SVG), `apps/desktop/package.json`의 `productName`, `DesktopEnvironment.ts`의 `APP_BASE_NAME`과 Beta 표기 생략, `scripts/build-desktop-artifact.ts`의 `artifactName`·`NS*UsageDescription`·mac `protocols` 이름, `apps/desktop/scripts/electron-launcher.mjs`, `apps/web/src/branding.ts`·`branding.logic.ts`, `vite.config.ts`, `index.html`, `manifest.webmanifest`, `T3Wordmark.tsx`(Stack Sans Notch로 쓴 YC 워드마크로 교체), `T3AppIcon.tsx`(둥근 아이콘), `SidebarChrome.tsx`·`ui/standalone-page.tsx`의 "Code" 글자 제거. `T3Wordmark`·`T3AppIcon`처럼 이름에 T3가 들어간 컴포넌트는 충돌을 줄이려고 이름을 바꾸지 않습니다.
 - 아이콘: 검은 타일 아래쪽에 인디고·마젠타·시안 빛이 번지는 배경(Aurora) 위에 Stack Sans Notch 700의 Y를 얹습니다. 사이드바 워드마크는 같은 글꼴의 "YC"입니다. 원본은 `assets/yc/yc-icon.svg`(앱 아이콘)와 `yc-mark.svg`(워드마크)이고, 글자 윤곽은 Google Fonts의 Stack Sans Notch(OFL)에서 뽑아 경로로 넣었으므로 글꼴 파일은 저장소에 없습니다. `assets/prod`의 PNG와 ICO는 `yc-icon.svg`를 렌더링해 만듭니다. macOS(`black-macos-1024.png`, 824px 타일과 그림자), web(512·192·32·16, 4% 여백), Linux(`black-universal-1024.png`)와 Windows ICO(16\~256)는 둥근 타일이고, apple-touch(180)와 iOS(`black-ios-1024.png`)만 여백 없는 각진 타일입니다. 모서리가 각진 아이콘은 iOS 홈 화면(`index.html`의 `apple-touch-icon` 링크)에만 씁니다. 웹·데스크톱 로딩 화면(`#boot-shell-logo`), PWA manifest, `T3AppIcon`에는 둥근 `icon-192x192.png` 이상을 씁니다. `app-icon.icon`(Icon Composer)과 `logo.svg`도 T3 글자 대신 Y를 씁니다.
 - 테스트: `DesktopPreReadyPlatform.test.ts`의 desktop entry 이름, `AgentContextBudget.test.ts`(에이전트 지시문과 MCP 도구 설명의 바이트 수). 이름이 짧아져 upstream과 값이 다르므로, 동기화 때마다 `agentContextBudget.json`을 측정값으로 맞춥니다. 모델이 읽는 문구는 이름만 바꾸므로 `evals/`는 다시 돌리지 않습니다.
@@ -95,10 +89,10 @@
 
 ### 출력 속도 (tok/s)
 
-- 동작: Claude 세션의 출력 토큰 속도를 composer의 context ring 왼쪽, 서브에이전트 행, "N subagents" 묶음 헤더에 보여 줍니다. 실행 중에는 현재 또는 직전 요청의 속도를, 끝나면 `avg`가 붙은 평균을 보여 줍니다. 묶음 헤더는 실행 중인 서브에이전트(모두 끝나면 전체)의 토큰 가중 평균입니다. Codex 등 다른 provider에서는 표시하지 않습니다.
+- 동작: Claude 세션의 출력 토큰 속도를 composer의 context ring 왼쪽과 서브에이전트 행에 보여 줍니다. 실행 중에는 현재 또는 직전 요청의 속도를, 끝나면 `avg`가 붙은 평균을 보여 줍니다. Codex 등 다른 provider에서는 표시하지 않습니다.
 - 메인 세션: `message_start`부터 `message_delta`까지를 요청 하나로 재고, 스트리밍 중에는 delta 글자 수와 `thinking_tokens` 추정치로 1초마다 추정값을 보냅니다. 글자당 토큰 비율은 직전 요청의 실제 토큰 수로 보정합니다.
-- 서브에이전트: SDK가 서브에이전트의 스트림과 최종 토큰 수를 보내지 않으므로, `task_progress`와 `task_notification`을 받을 때 `~/.claude/projects/<프로젝트>/<세션>/subagents/agent-<task id>.jsonl`에서 새 줄만 읽어 요청별 출력 토큰과 시간을 구합니다. Claude Code가 답변이 끝난 뒤에 줄을 쓰므로 긴 요청 중에는 직전 요청의 속도가 남아 있습니다. transcript 형식이 바뀌면 속도만 사라집니다.
-- 파일: `orchestration-v2/Adapters/claudeOutputSpeed.ts`, `ClaudeAdapterV2.ts`의 연결부(`meterClaudeOutputFrame`, `emitContextUsage`의 `outputSpeed`, `updateClaudeSubagentNode`의 `subagentOutputSpeed.read`), contracts `outputSpeed.ts`와 `orchestrationV2.ts`의 `outputSpeed` 필드 두 개, web `chat/outputSpeed.logic.ts`·`OutputSpeedLabel.tsx`, `ContextWindowRing.tsx`·`V2LifecycleRow.tsx`·`TimelineV2EventRow.tsx`·`ChatView.tsx`의 연결부
+- 서브에이전트: SDK가 서브에이전트의 스트림과 최종 토큰 수를 보내지 않으므로, `task_progress`와 `task_notification`을 받을 때 `~/.claude/projects/<프로젝트>/<세션>/subagents/agent-<task id>.jsonl`에서 새 줄만 읽어 요청별 출력 토큰과 시간을 구합니다. Claude Code가 답변이 끝난 뒤에 줄을 쓰므로 긴 요청 중에는 직전 요청의 속도가 남아 있습니다. 이 읽기는 adapter의 이벤트 처리 안에서 일어나므로 끝난 뒤 늦게 쓰인 줄을 기다리지 않고, 그래서 마지막 요청이 평균에서 빠질 수 있습니다. transcript 형식이 바뀌면 속도만 사라집니다.
+- 파일: `orchestration-v2/Adapters/claudeOutputSpeed.ts`, `ClaudeAdapter.ts`의 연결부(`meterClaudeOutputFrame`, `emitContextUsage`의 `outputSpeed`, `updateClaudeSubagentNode`의 `subagentOutputSpeed.read`), contracts `outputSpeed.ts`와 `orchestrationV2.ts`의 `outputSpeed` 필드 두 개, web `chat/outputSpeed.logic.ts`·`OutputSpeedLabel.tsx`, `ContextWindowRing.tsx`·`V2LifecycleRow.tsx`·`ChatView.tsx`의 연결부
 - 테스트: `claudeOutputSpeed.test.ts`, `chat/outputSpeed.logic.test.ts`
 
 ### 텔레메트리 차단
