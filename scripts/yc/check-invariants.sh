@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 status=0
-if git grep -n 'AnalyticsService.layer' -- apps/server/src ':!*.test.ts'; then
+# Some files import the module as Analytics. DisabledAnalytics.layer and the like must not match.
+if git grep -nE '(^|[^A-Za-z])Analytics(Service)?\.layer([^A-Za-z]|$)' -- apps/server/src ':!*.test.ts'; then
   echo "::error::The server provides the real AnalyticsService again; keep DisabledAnalytics.layer"
   status=1
 fi

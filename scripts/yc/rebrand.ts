@@ -33,6 +33,7 @@ const SKIP_FILES = new Set([
   "packages/shared/src/speech.test.ts",
   "packages/shared/src/t3McpToolPresentation.test.ts",
   "apps/server/src/speech/SpeechService.test.ts",
+  "apps/server/src/speech/customWords.test.ts",
   // Must stay byte-identical to .github/triage/PLAYBOOK.md, which is upstream's.
   "apps/server/src/triage/triagePrompt.ts",
   "apps/server/src/triage/triagePrompt.test.ts",
