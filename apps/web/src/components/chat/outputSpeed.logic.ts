@@ -1,4 +1,7 @@
-import type { OrchestrationV2OutputRate, OrchestrationV2OutputSpeed } from "@t3tools/contracts";
+import type {
+  OrchestrationV2OutputRate,
+  OrchestrationV2OutputSpeed,
+} from "@t3tools/contracts/outputSpeed";
 
 /** yc: output tokens per second, and whether it averages finished work. */
 export interface DisplayedOutputSpeed {

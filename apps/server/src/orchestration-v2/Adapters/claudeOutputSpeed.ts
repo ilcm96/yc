@@ -1,5 +1,8 @@
 /** yc: output tokens per second for the root Claude agent and each Task subagent. */
-import type { OrchestrationV2OutputRate, OrchestrationV2OutputSpeed } from "@t3tools/contracts";
+import type {
+  OrchestrationV2OutputRate,
+  OrchestrationV2OutputSpeed,
+} from "@t3tools/contracts/outputSpeed";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
